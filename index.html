@@ -25,6 +25,8 @@
             --gray: #95a5a6;
             --chat-produtor: #e1f5fe;
             --chat-comerciante: #f3e5f5;
+            --produtor-bg: #e8f5e9;
+            --comerciante-bg: #e3f2fd;
         }
         
         body {
@@ -248,6 +250,12 @@
             gap: 8px;
         }
         
+        .inline-form-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
         .btn {
             padding: 10px 20px;
             border: none;
@@ -294,6 +302,20 @@
         
         .btn-danger:hover {
             background-color: #c0392b;
+        }
+        
+        .btn-info {
+            background-color: #17a2b8;
+            color: white;
+        }
+        
+        .btn-info:hover {
+            background-color: #138496;
+        }
+        
+        .btn-sm {
+            padding: 5px 10px;
+            font-size: 0.85rem;
         }
         
         /* Tabelas */
@@ -581,6 +603,101 @@
             font-size: 0.9rem;
         }
         
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 8px;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .modal-header h3 {
+            color: var(--primary);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #777;
+        }
+        
+        /* Aba do produtor */
+        .produtor-view {
+            background-color: var(--produtor-bg);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .produtor-view h3 {
+            color: var(--primary);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Status steps */
+        .status-steps {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .status-step {
+            background-color: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 10px 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .status-step:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status-step.active {
+            background-color: var(--secondary);
+            color: white;
+            border-color: var(--secondary);
+        }
+        
+        .status-step.completed {
+            background-color: var(--success);
+            color: white;
+            border-color: var(--success);
+        }
+        
         /* Responsividade */
         @media (max-width: 992px) {
             .form-group {
@@ -616,6 +733,10 @@
             .tab {
                 padding: 12px 15px;
                 font-size: 0.9rem;
+            }
+            
+            .inline-form-buttons {
+                flex-direction: column;
             }
         }
     </style>
@@ -691,6 +812,9 @@
                     <div class="tab" data-tab="pedidos">
                         <i class="fas fa-clipboard-list"></i> Pedidos
                     </div>
+                    <div class="tab" data-tab="produtor">
+                        <i class="fas fa-industry"></i> Visão do Produtor
+                    </div>
                     <div class="tab" data-tab="acompanhamento">
                         <i class="fas fa-chart-line"></i> Acompanhamento
                     </div>
@@ -723,22 +847,22 @@
                             <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
                                 <div style="background-color: #e8f4fd; padding: 20px; border-radius: 8px; border-left: 4px solid var(--secondary);">
                                     <h4 style="color: var(--primary); margin-bottom: 10px;">Clientes Cadastrados</h4>
-                                    <p style="font-size: 2rem; font-weight: bold; color: var(--secondary);">5</p>
+                                    <p id="clientesCount" style="font-size: 2rem; font-weight: bold; color: var(--secondary);">5</p>
                                 </div>
                                 
                                 <div style="background-color: #e8f8ef; padding: 20px; border-radius: 8px; border-left: 4px solid var(--success);">
                                     <h4 style="color: var(--primary); margin-bottom: 10px;">Pedidos Ativos</h4>
-                                    <p style="font-size: 2rem; font-weight: bold; color: var(--success);">12</p>
+                                    <p id="pedidosCount" style="font-size: 2rem; font-weight: bold; color: var(--success);">12</p>
                                 </div>
                                 
                                 <div style="background-color: #fef9e7; padding: 20px; border-radius: 8px; border-left: 4px solid var(--warning);">
                                     <h4 style="color: var(--primary); margin-bottom: 10px;">Em Produção</h4>
-                                    <p style="font-size: 2rem; font-weight: bold; color: var(--warning);">3</p>
+                                    <p id="producaoCount" style="font-size: 2rem; font-weight: bold; color: var(--warning);">3</p>
                                 </div>
                                 
                                 <div style="background-color: #fbeeea; padding: 20px; border-radius: 8px; border-left: 4px solid var(--danger);">
                                     <h4 style="color: var(--primary); margin-bottom: 10px;">Urgentes</h4>
-                                    <p style="font-size: 2rem; font-weight: bold; color: var(--danger);">1</p>
+                                    <p id="urgentesCount" style="font-size: 2rem; font-weight: bold; color: var(--danger);">1</p>
                                 </div>
                             </div>
                             
@@ -849,8 +973,9 @@
                                 </div>
                                 
                                 <div class="form-group">
-                                    <label for="produtoCodigo" class="required">Código</label>
-                                    <input type="text" id="produtoCodigo" required placeholder="Código interno">
+                                    <label for="produtoCodigo">Código Interno</label>
+                                    <input type="text" id="produtoCodigo" readonly style="background-color: #f5f5f5;">
+                                    <small>Gerado automaticamente</small>
                                 </div>
                             </div>
                             
@@ -885,6 +1010,10 @@
                                             <input type="checkbox" id="opcaoEmbalagem">
                                             <label for="opcaoEmbalagem">Tipo de Embalagem</label>
                                         </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="opcaoNotaFiscal">
+                                            <label for="opcaoNotaFiscal">Requer Nota Fiscal</label>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -918,6 +1047,7 @@
                                 <th>Personalização</th>
                                 <th>Preço Base</th>
                                 <th>Prazo</th>
+                                <th>Nota Fiscal</th>
                                 <th>Ações</th>
                             </tr>
                         </thead>
@@ -935,24 +1065,36 @@
                 <div class="form-section">
                     <div class="form-header">
                         <h3><i class="fas fa-cart-plus"></i> Novo Pedido</h3>
+                        <div class="inline-form-buttons">
+                            <button type="button" class="btn btn-info btn-sm" id="btnNovoClientePedido">
+                                <i class="fas fa-user-plus"></i> Novo Cliente
+                            </button>
+                            <button type="button" class="btn btn-info btn-sm" id="btnNovoProdutoPedido">
+                                <i class="fas fa-box"></i> Novo Produto
+                            </button>
+                        </div>
                     </div>
                     <div class="form-body">
                         <form id="pedidoForm">
                             <div class="form-row">
                                 <div class="form-group">
                                     <label for="pedidoCliente" class="required">Cliente</label>
-                                    <select id="pedidoCliente" required>
-                                        <option value="">Selecione um cliente</option>
-                                        <!-- Opções serão preenchidas via JavaScript -->
-                                    </select>
+                                    <div style="display: flex; gap: 10px;">
+                                        <select id="pedidoCliente" required style="flex: 1;">
+                                            <option value="">Selecione um cliente</option>
+                                            <!-- Opções serão preenchidas via JavaScript -->
+                                        </select>
+                                    </div>
                                 </div>
                                 
                                 <div class="form-group">
                                     <label for="pedidoProduto" class="required">Produto</label>
-                                    <select id="pedidoProduto" required>
-                                        <option value="">Selecione um produto</option>
-                                        <!-- Opções serão preenchidas via JavaScript -->
-                                    </select>
+                                    <div style="display: flex; gap: 10px;">
+                                        <select id="pedidoProduto" required style="flex: 1;">
+                                            <option value="">Selecione um produto</option>
+                                            <!-- Opções serão preenchidas via JavaScript -->
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
                             
@@ -994,6 +1136,16 @@
                                 </div>
                             </div>
                             
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pedidoNotaFiscal">Nota Fiscal necessária?</label>
+                                    <select id="pedidoNotaFiscal">
+                                        <option value="nao">Não</option>
+                                        <option value="sim">Sim</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
                             <button type="submit" class="btn btn-success">
                                 <i class="fas fa-check-circle"></i> Criar Pedido
                             </button>
@@ -1019,6 +1171,59 @@
                             <!-- Dados serão inseridos via JavaScript -->
                         </tbody>
                     </table>
+                </div>
+            </div>
+            
+            <!-- Visão do Produtor -->
+            <div id="produtor" class="tab-content">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">Visão do Produtor</h2>
+                
+                <div class="produtor-view">
+                    <h3><i class="fas fa-cogs"></i> Controle de Produção</h3>
+                    <p>Aqui o produtor pode visualizar e atualizar o status de todos os pedidos em produção.</p>
+                    
+                    <div class="table-container">
+                        <table id="produtorTable">
+                            <thead>
+                                <tr>
+                                    <th>Pedido #</th>
+                                    <th>Cliente</th>
+                                    <th>Produto</th>
+                                    <th>Quantidade</th>
+                                    <th>Prioridade</th>
+                                    <th>Status Atual</th>
+                                    <th>Próximo Passo</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Dados serão inseridos via JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="produtor-view">
+                    <h3><i class="fas fa-info-circle"></i> Informações Importantes</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 15px;">
+                        <div style="background-color: white; padding: 15px; border-radius: 8px; border: 1px solid #e0e0e0;">
+                            <h4 style="color: var(--primary); margin-bottom: 10px;">Pedidos Urgentes</h4>
+                            <p id="produtorUrgentes">1 pedido(s) com prioridade URGENTE</p>
+                            <p style="font-size: 0.9rem; color: #666;">Esses pedidos devem parar toda a produção atual</p>
+                        </div>
+                        
+                        <div style="background-color: white; padding: 15px; border-radius: 8px; border: 1px solid #e0e0e0;">
+                            <h4 style="color: var(--primary); margin-bottom: 10px;">Gravação a Laser</h4>
+                            <p id="produtorLaser">2 pedido(s) precisam de gravação</p>
+                            <p style="font-size: 0.9rem; color: #666;">Verificar se a gravação já foi realizada</p>
+                        </div>
+                        
+                        <div style="background-color: white; padding: 15px; border-radius: 8px; border: 1px solid #e0e0e0;">
+                            <h4 style="color: var(--primary); margin-bottom: 10px;">Nota Fiscal</h4>
+                            <p id="produtorNotaFiscal">3 pedido(s) precisam de NF</p>
+                            <p style="font-size: 0.9rem; color: #666;">Aguardar emissão antes de finalizar</p>
+                        </div>
+                    </div>
                 </div>
             </div>
             
@@ -1062,7 +1267,7 @@
                                     <td>Produção</td>
                                 </tr>
                                 <tr>
-                                    <td><strong>Gravação a Laser</strong></td>
+                                    <td><strong>Gravação Laser</strong></td>
                                     <td>3</td>
                                     <td>4h</td>
                                     <td>Especialista</td>
@@ -1098,25 +1303,6 @@
                             
                             <div class="chat-messages" id="chatMessages">
                                 <!-- Mensagens serão adicionadas via JavaScript -->
-                                <div class="message message-received">
-                                    <div>Olá, preciso de informações sobre o pedido #2023-001. Qual o prazo para finalização?</div>
-                                    <div class="message-time">Produção - 10:30 AM</div>
-                                </div>
-                                
-                                <div class="message message-sent">
-                                    <div>O pedido #2023-001 está em gravação a laser. Previsão de entrega para amanhã até as 16h.</div>
-                                    <div class="message-time">Comercial - 10:32 AM</div>
-                                </div>
-                                
-                                <div class="message message-received">
-                                    <div>Perfeito! O cliente solicitou urgência no pedido #2023-005. É possível antecipar?</div>
-                                    <div class="message-time">Produção - 10:35 AM</div>
-                                </div>
-                                
-                                <div class="message message-sent">
-                                    <div>Vamos priorizar o #2023-005. Pare tudo e foque nesse pedido. Me avise quando iniciar.</div>
-                                    <div class="message-time">Comercial - 10:37 AM</div>
-                                </div>
                             </div>
                             
                             <div class="chat-input">
@@ -1205,6 +1391,99 @@
         </main>
     </div>
 
+    <!-- Modal para criar cliente rápido -->
+    <div id="modalClienteRapido" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-user-plus"></i> Cadastro Rápido de Cliente</h3>
+                <button class="close-modal" onclick="closeModal('modalClienteRapido')">&times;</button>
+            </div>
+            <form id="clienteRapidoForm">
+                <div class="form-group">
+                    <label for="clienteRapidoNome" class="required">Nome/Razão Social</label>
+                    <input type="text" id="clienteRapidoNome" required placeholder="Digite o nome completo ou razão social">
+                </div>
+                
+                <div class="form-group">
+                    <label for="clienteRapidoEmail" class="required">E-mail</label>
+                    <input type="email" id="clienteRapidoEmail" required placeholder="email@exemplo.com">
+                </div>
+                
+                <div class="form-group">
+                    <label for="clienteRapidoCelular" class="required">Celular</label>
+                    <input type="tel" id="clienteRapidoCelular" required placeholder="(11) 99999-9999">
+                </div>
+                
+                <div class="form-group">
+                    <label for="clienteRapidoCPF_CNPJ" class="required">CPF/CNPJ</label>
+                    <input type="text" id="clienteRapidoCPF_CNPJ" required placeholder="000.000.000-00 ou 00.000.000/0000-00">
+                </div>
+                
+                <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 20px;">
+                    <i class="fas fa-save"></i> Salvar e Usar no Pedido
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para criar produto rápido -->
+    <div id="modalProdutoRapido" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-box"></i> Cadastro Rápido de Produto</h3>
+                <button class="close-modal" onclick="closeModal('modalProdutoRapido')">&times;</button>
+            </div>
+            <form id="produtoRapidoForm">
+                <div class="form-group">
+                    <label for="produtoRapidoNome" class="required">Nome do Produto</label>
+                    <input type="text" id="produtoRapidoNome" required placeholder="Ex: Mordedor Dental para Cães">
+                </div>
+                
+                <div class="form-group">
+                    <label for="produtoRapidoDescricao">Descrição</label>
+                    <textarea id="produtoRapidoDescricao" rows="2" placeholder="Detalhes sobre o produto"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="produtoRapidoPreco" class="required">Preço Base (R$)</label>
+                    <input type="number" id="produtoRapidoPreco" required min="0" step="0.01" placeholder="0,00">
+                </div>
+                
+                <div class="form-group">
+                    <label for="produtoRapidoNotaFiscal">Requer Nota Fiscal?</label>
+                    <select id="produtoRapidoNotaFiscal">
+                        <option value="nao">Não</option>
+                        <option value="sim">Sim</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <div class="checkbox-item">
+                        <input type="checkbox" id="produtoRapidoSalvar">
+                        <label for="produtoRapidoSalvar">Salvar este produto no catálogo?</label>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-success" style="width: 100%; margin-top: 20px;">
+                    <i class="fas fa-check-circle"></i> Usar no Pedido
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal para atualizar status -->
+    <div id="modalAtualizarStatus" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-tasks"></i> Atualizar Status do Pedido</h3>
+                <button class="close-modal" onclick="closeModal('modalAtualizarStatus')">&times;</button>
+            </div>
+            <div id="modalAtualizarStatusContent">
+                <!-- Conteúdo será preenchido dinamicamente -->
+            </div>
+        </div>
+    </div>
+
     <script>
         // Dados iniciais para demonstração
         const demoData = {
@@ -1217,18 +1496,18 @@
                 { id: 5, nome: "Canil Real", email: "canilreal@email.com", celular: "(11) 95555-4444", cpfCnpj: "22.333.444/0001-55", endereco: "Av. Faria Lima, 3000, Itaim Bibi, São Paulo - SP, 04538-132", observacoes: "Especializado em cães de raça" }
             ],
             produtos: [
-                { id: 1, codigo: "PD-001", nome: "Mordedor Dental para Cães", descricao: "Mordedor para higiene bucal de cães de médio e grande porte", opcoes: ["Tamanho", "Sabor", "Laser"], preco: 25.90, prazo: 7 },
-                { id: 2, codigo: "PD-002", nome: "Escova Dental para Gatos", descricao: "Escova específica para gatos com cerdas ultra macias", opcoes: ["Cor", "Sabor"], preco: 18.50, prazo: 5 },
-                { id: 3, codigo: "PD-003", nome: "Spray Anti-Tártaro", descricao: "Spray para prevenção de tártaro em cães e gatos", opcoes: ["Sabor"], preco: 32.00, prazo: 3 },
-                { id: 4, codigo: "PD-004", nome: "Brinquedo Dental para Filhotes", descricao: "Brinquedo para alívio da coceira na gengiva de filhotes", opcoes: ["Tamanho", "Cor", "Laser"], preco: 15.75, prazo: 10 },
-                { id: 5, codigo: "PD-005", nome: "Kit Limpeza Dental Completo", descricao: "Kit com escova, pasta e spray dental", opcoes: ["Tamanho", "Sabor", "Embalagem"], preco: 49.90, prazo: 7 }
+                { id: 1, codigo: "PD-001", nome: "Mordedor Dental para Cães", descricao: "Mordedor para higiene bucal de cães de médio e grande porte", opcoes: ["Tamanho", "Sabor", "Laser"], preco: 25.90, prazo: 7, notaFiscal: true },
+                { id: 2, codigo: "PD-002", nome: "Escova Dental para Gatos", descricao: "Escova específica para gatos com cerdas ultra macias", opcoes: ["Cor", "Sabor"], preco: 18.50, prazo: 5, notaFiscal: false },
+                { id: 3, codigo: "PD-003", nome: "Spray Anti-Tártaro", descricao: "Spray para prevenção de tártaro em cães e gatos", opcoes: ["Sabor"], preco: 32.00, prazo: 3, notaFiscal: true },
+                { id: 4, codigo: "PD-004", nome: "Brinquedo Dental para Filhotes", descricao: "Brinquedo para alívio da coceira na gengiva de filhotes", opcoes: ["Tamanho", "Cor", "Laser"], preco: 15.75, prazo: 10, notaFiscal: false },
+                { id: 5, codigo: "PD-005", nome: "Kit Limpeza Dental Completo", descricao: "Kit com escova, pasta e spray dental", opcoes: ["Tamanho", "Sabor", "Embalagem"], preco: 49.90, prazo: 7, notaFiscal: true }
             ],
             pedidos: [
-                { id: 1, clienteId: 1, produtoId: 1, quantidade: 10, prioridade: "urgente", dataEntrega: "2023-12-10", laser: "sim", observacoes: "Cliente solicitou entrega urgente", status: "inicio_producao", dataCriacao: "2023-12-01" },
-                { id: 2, clienteId: 2, produtoId: 2, quantidade: 5, prioridade: "alta", dataEntrega: "2023-12-15", laser: "nao", observacoes: "", status: "gravação_laser", dataCriacao: "2023-11-28" },
-                { id: 3, clienteId: 3, produtoId: 3, quantidade: 20, prioridade: "normal", dataEntrega: "2023-12-20", laser: "nao", observacoes: "Embalagem especial para presente", status: "embalagem", dataCriacao: "2023-11-25" },
-                { id: 4, clienteId: 4, produtoId: 4, quantidade: 3, prioridade: "normal", dataEntrega: "", laser: "sim", observacoes: "Gravação com nome dos pets", status: "finalizado", dataCriacao: "2023-11-20" },
-                { id: 5, clienteId: 5, produtoId: 5, quantidade: 8, prioridade: "alta", dataEntrega: "2023-12-12", laser: "nao", observacoes: "", status: "aguardando_embalagem", dataCriacao: "2023-11-30" }
+                { id: 1, clienteId: 1, produtoId: 1, quantidade: 10, prioridade: "urgente", dataEntrega: "2023-12-10", laser: "sim", notaFiscal: "sim", observacoes: "Cliente solicitou entrega urgente", status: "inicio_producao", dataCriacao: "2023-12-01" },
+                { id: 2, clienteId: 2, produtoId: 2, quantidade: 5, prioridade: "alta", dataEntrega: "2023-12-15", laser: "nao", notaFiscal: "nao", observacoes: "", status: "gravação_laser", dataCriacao: "2023-11-28" },
+                { id: 3, clienteId: 3, produtoId: 3, quantidade: 20, prioridade: "normal", dataEntrega: "2023-12-20", laser: "nao", notaFiscal: "sim", observacoes: "Embalagem especial para presente", status: "embalagem", dataCriacao: "2023-11-25" },
+                { id: 4, clienteId: 4, produtoId: 4, quantidade: 3, prioridade: "normal", dataEntrega: "", laser: "sim", notaFiscal: "nao", observacoes: "Gravação com nome dos pets", status: "finalizado", dataCriacao: "2023-11-20" },
+                { id: 5, clienteId: 5, produtoId: 5, quantidade: 8, prioridade: "alta", dataEntrega: "2023-12-12", laser: "nao", notaFiscal: "sim", observacoes: "", status: "aguardando_embalagem", dataCriacao: "2023-11-30" }
             ],
             etapasProducao: [
                 { id: 1, nome: "Pedido Recebido", descricao: "Pedido registrado no sistema" },
@@ -1244,7 +1523,9 @@
                 { id: 2, sender: "comercial", message: "O pedido #2023-001 está em gravação a laser. Previsão de entrega para amanhã até as 16h.", time: "10:32 AM" },
                 { id: 3, sender: "producao", message: "Perfeito! O cliente solicitou urgência no pedido #2023-005. É possível antecipar?", time: "10:35 AM" },
                 { id: 4, sender: "comercial", message: "Vamos priorizar o #2023-005. Pare tudo e foque nesse pedido. Me avise quando iniciar.", time: "10:37 AM" }
-            ]
+            ],
+            // Contador para gerar código interno automático
+            produtoCounter: 5
         };
 
         // Estado da aplicação
@@ -1256,7 +1537,9 @@
                 produto: 6,
                 pedido: 6,
                 mensagem: 5
-            }
+            },
+            // Para controle do modal de produto rápido
+            produtoRapidoParaSalvar: null
         };
 
         // Timer de demonstração (168 horas = 7 dias)
@@ -1284,6 +1567,13 @@
             document.getElementById('produtoForm').addEventListener('submit', handleProdutoSubmit);
             document.getElementById('pedidoForm').addEventListener('submit', handlePedidoSubmit);
             
+            // Configurar formulários rápidos
+            document.getElementById('btnNovoClientePedido').addEventListener('click', () => openModal('modalClienteRapido'));
+            document.getElementById('btnNovoProdutoPedido').addEventListener('click', () => openModal('modalProdutoRapido'));
+            
+            document.getElementById('clienteRapidoForm').addEventListener('submit', handleClienteRapidoSubmit);
+            document.getElementById('produtoRapidoForm').addEventListener('submit', handleProdutoRapidoSubmit);
+            
             // Configurar chat
             document.getElementById('sendMessageBtn').addEventListener('click', sendMessage);
             document.getElementById('chatInput').addEventListener('keypress', function(e) {
@@ -1297,10 +1587,16 @@
                 });
             });
             
+            // Gerar código automático para novo produto
+            gerarCodigoProduto();
+            
             // Carregar dados iniciais
             loadClientesTable();
             loadProdutosTable();
             loadPedidosTable();
+            loadProdutorTable();
+            updateDashboardCounters();
+            loadChatMessages();
         });
 
         // Funções do timer
@@ -1368,6 +1664,11 @@
             if (tabId === 'pedidos') {
                 loadPedidoFormSelects();
             }
+            
+            // Se for a aba do produtor, atualizar a tabela
+            if (tabId === 'produtor') {
+                loadProdutorTable();
+            }
         }
 
         // Funções de formulários
@@ -1391,6 +1692,7 @@
             e.target.reset();
             
             showNotification('Cliente cadastrado com sucesso!', 'success');
+            updateDashboardCounters();
         }
 
         function handleProdutoSubmit(e) {
@@ -1404,6 +1706,8 @@
             if (document.getElementById('opcaoLaser').checked) opcoes.push('Laser');
             if (document.getElementById('opcaoEmbalagem').checked) opcoes.push('Embalagem');
             
+            const notaFiscal = document.getElementById('opcaoNotaFiscal').checked;
+            
             const produto = {
                 id: state.nextId.produto++,
                 codigo: document.getElementById('produtoCodigo').value,
@@ -1411,16 +1715,22 @@
                 descricao: document.getElementById('produtoDescricao').value,
                 opcoes: opcoes,
                 preco: parseFloat(document.getElementById('produtoPreco').value),
-                prazo: parseInt(document.getElementById('produtoPrazo').value)
+                prazo: parseInt(document.getElementById('produtoPrazo').value),
+                notaFiscal: notaFiscal
             };
             
             demoData.produtos.push(produto);
             loadProdutosTable();
             
+            // Gerar novo código para o próximo produto
+            demoData.produtoCounter++;
+            gerarCodigoProduto();
+            
             // Limpar formulário
             e.target.reset();
             document.getElementById('opcaoTamanho').checked = true;
             document.getElementById('opcaoSabor').checked = true;
+            document.getElementById('opcaoNotaFiscal').checked = false;
             
             showNotification('Produto cadastrado com sucesso!', 'success');
         }
@@ -1428,14 +1738,27 @@
         function handlePedidoSubmit(e) {
             e.preventDefault();
             
+            const clienteId = parseInt(document.getElementById('pedidoCliente').value);
+            const produtoId = parseInt(document.getElementById('pedidoProduto').value);
+            
+            // Verificar se o produto existe
+            let produto = demoData.produtos.find(p => p.id === produtoId);
+            
+            // Se for um produto rápido não salvo, usar as informações dele
+            if (state.produtoRapidoParaSalvar && !produto) {
+                produto = state.produtoRapidoParaSalvar;
+                produto.id = produtoId; // Usar o ID do select
+            }
+            
             const pedido = {
                 id: state.nextId.pedido++,
-                clienteId: parseInt(document.getElementById('pedidoCliente').value),
-                produtoId: parseInt(document.getElementById('pedidoProduto').value),
+                clienteId: clienteId,
+                produtoId: produtoId,
                 quantidade: parseInt(document.getElementById('pedidoQuantidade').value),
                 prioridade: document.getElementById('pedidoPrioridade').value,
                 dataEntrega: document.getElementById('pedidoDataEntrega').value,
                 laser: document.getElementById('pedidoLaser').value,
+                notaFiscal: document.getElementById('pedidoNotaFiscal').value,
                 observacoes: document.getElementById('pedidoObservacoes').value,
                 status: 'pedido_recebido',
                 dataCriacao: new Date().toISOString().split('T')[0]
@@ -1443,18 +1766,108 @@
             
             demoData.pedidos.push(pedido);
             loadPedidosTable();
+            loadProdutorTable();
             
             // Limpar formulário
             e.target.reset();
             document.getElementById('pedidoPrioridade').value = 'normal';
             document.getElementById('pedidoLaser').value = 'nao';
+            document.getElementById('pedidoNotaFiscal').value = 'nao';
+            
+            // Resetar produto rápido
+            state.produtoRapidoParaSalvar = null;
             
             showNotification('Pedido criado com sucesso!', 'success');
+            updateDashboardCounters();
             
             // Se for urgente, mostrar alerta
             if (pedido.prioridade === 'urgente') {
                 showNotification('ATENÇÃO: Pedido URGENTE criado! Deve parar toda a produção para focar neste pedido.', 'warning');
             }
+        }
+
+        // Funções para formulários rápidos
+        function handleClienteRapidoSubmit(e) {
+            e.preventDefault();
+            
+            const cliente = {
+                id: state.nextId.cliente++,
+                nome: document.getElementById('clienteRapidoNome').value,
+                email: document.getElementById('clienteRapidoEmail').value,
+                celular: document.getElementById('clienteRapidoCelular').value,
+                cpfCnpj: document.getElementById('clienteRapidoCPF_CNPJ').value,
+                endereco: "Endereço a ser preenchido posteriormente",
+                observacoes: "Cliente cadastrado rapidamente durante criação de pedido"
+            };
+            
+            demoData.clientes.push(cliente);
+            loadClientesTable();
+            
+            // Fechar modal e selecionar o novo cliente
+            closeModal('modalClienteRapido');
+            
+            // Recarregar os selects do pedido
+            loadPedidoFormSelects();
+            
+            // Selecionar o cliente recém-criado
+            document.getElementById('pedidoCliente').value = cliente.id;
+            
+            showNotification('Cliente cadastrado rapidamente e selecionado para o pedido!', 'success');
+            updateDashboardCounters();
+        }
+
+        function handleProdutoRapidoSubmit(e) {
+            e.preventDefault();
+            
+            // Gerar código automático para produto rápido
+            demoData.produtoCounter++;
+            const codigo = `PD-${demoData.produtoCounter.toString().padStart(3, '0')}`;
+            
+            const produto = {
+                id: state.nextId.produto++, // Usar um ID temporário
+                codigo: codigo,
+                nome: document.getElementById('produtoRapidoNome').value,
+                descricao: document.getElementById('produtoRapidoDescricao').value,
+                opcoes: [], // Produto rápido não tem opções definidas
+                preco: parseFloat(document.getElementById('produtoRapidoPreco').value),
+                prazo: 7, // Prazo padrão
+                notaFiscal: document.getElementById('produtoRapidoNotaFiscal').value === 'sim'
+            };
+            
+            // Verificar se o usuário quer salvar no catálogo
+            const salvarNoCatalogo = document.getElementById('produtoRapidoSalvar').checked;
+            
+            if (salvarNoCatalogo) {
+                // Atribuir um ID permanente e adicionar ao catálogo
+                produto.id = state.nextId.produto - 1; // ID já foi incrementado
+                demoData.produtos.push(produto);
+                loadProdutosTable();
+                
+                // Gerar novo código para o próximo produto
+                gerarCodigoProduto();
+            } else {
+                // Armazenar temporariamente para usar no pedido
+                state.produtoRapidoParaSalvar = produto;
+            }
+            
+            // Fechar modal
+            closeModal('modalProdutoRapido');
+            
+            // Recarregar os selects do pedido
+            loadPedidoFormSelects();
+            
+            // Selecionar o produto recém-criado (se salvo) ou usar o ID temporário
+            if (salvarNoCatalogo) {
+                document.getElementById('pedidoProduto').value = produto.id;
+            } else {
+                // Usar um ID temporário negativo para identificar que é um produto rápido
+                document.getElementById('pedidoProduto').value = produto.id;
+            }
+            
+            // Configurar a nota fiscal baseada no produto
+            document.getElementById('pedidoNotaFiscal').value = produto.notaFiscal ? 'sim' : 'nao';
+            
+            showNotification('Produto configurado para o pedido!' + (salvarNoCatalogo ? ' (Salvo no catálogo)' : ''), 'success');
         }
 
         // Funções para carregar tabelas
@@ -1473,10 +1886,10 @@
                     <td>${cliente.cpfCnpj}</td>
                     <td>${cidadeUF}</td>
                     <td>
-                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background-color: #f8f9fa;" onclick="editarCliente(${cliente.id})">
+                        <button class="btn btn-sm" style="background-color: #f8f9fa;" onclick="editarCliente(${cliente.id})">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background-color: #f8f9fa;" onclick="excluirCliente(${cliente.id})">
+                        <button class="btn btn-sm" style="background-color: #f8f9fa;" onclick="excluirCliente(${cliente.id})">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>
@@ -1494,14 +1907,15 @@
                 row.innerHTML = `
                     <td>${produto.codigo}</td>
                     <td>${produto.nome}<br><small>${produto.descricao.substring(0, 50)}...</small></td>
-                    <td>${produto.opcoes.join(', ')}</td>
+                    <td>${produto.opcoes.join(', ') || 'Nenhuma'}</td>
                     <td>R$ ${produto.preco.toFixed(2)}</td>
                     <td>${produto.prazo} dias</td>
+                    <td>${produto.notaFiscal ? '<span style="color: var(--success); font-weight: bold;">Sim</span>' : '<span style="color: var(--gray);">Não</span>'}</td>
                     <td>
-                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background-color: #f8f9fa;" onclick="editarProduto(${produto.id})">
+                        <button class="btn btn-sm" style="background-color: #f8f9fa;" onclick="editarProduto(${produto.id})">
                             <i class="fas fa-edit"></i>
                         </button>
-                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background-color: #f8f9fa;" onclick="excluirProduto(${produto.id})">
+                        <button class="btn btn-sm" style="background-color: #f8f9fa;" onclick="excluirProduto(${produto.id})">
                             <i class="fas fa-trash"></i>
                         </button>
                     </td>
@@ -1525,6 +1939,7 @@
                     case 'gravação_laser': statusBadge = '<span class="status-badge status-producao">Gravação Laser</span>'; break;
                     case 'aguardando_embalagem': statusBadge = '<span class="status-badge status-pendente">Aguardando Embalagem</span>'; break;
                     case 'embalagem': statusBadge = '<span class="status-badge status-producao">Embalagem</span>'; break;
+                    case 'aguardando_nota': statusBadge = '<span class="status-badge status-pendente">Aguardando NF</span>'; break;
                     case 'finalizado': statusBadge = '<span class="status-badge status-finalizado">Finalizado</span>'; break;
                 }
                 
@@ -1544,16 +1959,82 @@
                     <td>${priorityBadge}</td>
                     <td>${pedido.dataEntrega || 'Não definida'}</td>
                     <td>
-                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background-color: #f8f9fa;" onclick="acompanharPedido(${pedido.id})">
+                        <button class="btn btn-sm" style="background-color: #f8f9fa;" onclick="acompanharPedido(${pedido.id})">
                             <i class="fas fa-eye"></i> Acompanhar
                         </button>
-                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background-color: #f8f9fa;" onclick="avancarStatusPedido(${pedido.id})">
+                        <button class="btn btn-sm" style="background-color: #f8f9fa;" onclick="avancarStatusPedido(${pedido.id})">
                             <i class="fas fa-forward"></i> Avançar
                         </button>
                     </td>
                 `;
                 tbody.appendChild(row);
             });
+        }
+
+        function loadProdutorTable() {
+            const tbody = document.querySelector('#produtorTable tbody');
+            tbody.innerHTML = '';
+            
+            // Contadores para informações do produtor
+            let urgentes = 0;
+            let laser = 0;
+            let notaFiscal = 0;
+            
+            demoData.pedidos.forEach(pedido => {
+                if (pedido.status === 'finalizado') return; // Não mostrar pedidos finalizados
+                
+                const cliente = demoData.clientes.find(c => c.id === pedido.clienteId);
+                const produto = demoData.produtos.find(p => p.id === pedido.produtoId);
+                
+                // Atualizar contadores
+                if (pedido.prioridade === 'urgente') urgentes++;
+                if (pedido.laser === 'sim') laser++;
+                if (pedido.notaFiscal === 'sim') notaFiscal++;
+                
+                // Determinar próximo passo baseado no status atual
+                let proximoPasso = '';
+                switch(pedido.status) {
+                    case 'pedido_recebido': proximoPasso = 'Iniciar produção'; break;
+                    case 'inicio_producao': proximoPasso = pedido.laser === 'sim' ? 'Enviar para gravação laser' : 'Enviar para embalagem'; break;
+                    case 'gravação_laser': proximoPasso = 'Enviar para embalagem'; break;
+                    case 'aguardando_embalagem': proximoPasso = 'Iniciar embalagem'; break;
+                    case 'embalagem': proximoPasso = pedido.notaFiscal === 'sim' ? 'Aguardar nota fiscal' : 'Finalizar pedido'; break;
+                    case 'aguardando_nota': proximoPasso = 'Finalizar pedido'; break;
+                }
+                
+                // Determinar status para exibição
+                let statusDisplay = '';
+                switch(pedido.status) {
+                    case 'pedido_recebido': statusDisplay = 'Pedido Recebido'; break;
+                    case 'inicio_producao': statusDisplay = 'Em Produção'; break;
+                    case 'gravação_laser': statusDisplay = 'Gravação Laser'; break;
+                    case 'aguardando_embalagem': statusDisplay = 'Aguardando Embalagem'; break;
+                    case 'embalagem': statusDisplay = 'Embalagem'; break;
+                    case 'aguardando_nota': statusDisplay = 'Aguardando NF'; break;
+                }
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${pedido.id.toString().padStart(3, '0')}</td>
+                    <td>${cliente ? cliente.nome : 'Cliente não encontrado'}</td>
+                    <td>${produto ? produto.nome : 'Produto não encontrado'}</td>
+                    <td>${pedido.quantidade}</td>
+                    <td>${pedido.prioridade === 'urgente' ? '<span class="status-badge status-urgente">URGENTE</span>' : pedido.prioridade === 'alta' ? '<span style="color: #e67e22;">Alta</span>' : 'Normal'}</td>
+                    <td>${statusDisplay}</td>
+                    <td>${proximoPasso}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="atualizarStatusProdutor(${pedido.id})">
+                            <i class="fas fa-tasks"></i> Atualizar
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Atualizar informações do produtor
+            document.getElementById('produtorUrgentes').textContent = `${urgentes} pedido(s) com prioridade URGENTE`;
+            document.getElementById('produtorLaser').textContent = `${laser} pedido(s) precisam de gravação`;
+            document.getElementById('produtorNotaFiscal').textContent = `${notaFiscal} pedido(s) precisam de NF`;
         }
 
         function loadPedidoFormSelects() {
@@ -1579,6 +2060,24 @@
                 option.textContent = `${produto.codigo} - ${produto.nome}`;
                 produtoSelect.appendChild(option);
             });
+        }
+
+        function loadChatMessages() {
+            const chatMessages = document.getElementById('chatMessages');
+            chatMessages.innerHTML = '';
+            
+            demoData.chatMessages.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = msg.sender === 'comercial' ? 'message message-sent' : 'message message-received';
+                messageDiv.innerHTML = `
+                    <div>${msg.message}</div>
+                    <div class="message-time">${msg.sender === 'comercial' ? 'Comercial' : 'Produção'} - ${msg.time}</div>
+                `;
+                chatMessages.appendChild(messageDiv);
+            });
+            
+            // Rolar para o final
+            chatMessages.scrollTop = chatMessages.scrollHeight;
         }
 
         // Funções de ação
@@ -1652,6 +2151,7 @@
                         <ul style="list-style: none; padding: 0;">
                             <li style="margin-bottom: 8px;"><strong>Data Máxima de Entrega:</strong> ${pedido.dataEntrega || 'Não definida'}</li>
                             <li style="margin-bottom: 8px;"><strong>Gravação a Laser:</strong> ${pedido.laser === 'sim' ? 'Sim' : 'Não'}</li>
+                            <li style="margin-bottom: 8px;"><strong>Nota Fiscal:</strong> ${pedido.notaFiscal === 'sim' ? 'Sim' : 'Não'}</li>
                             <li style="margin-bottom: 8px;"><strong>Observações:</strong> ${pedido.observacoes || 'Nenhuma'}</li>
                         </ul>
                     </div>
@@ -1698,6 +2198,7 @@
             if (currentIndex < statusSequence.length - 1) {
                 pedido.status = statusSequence[currentIndex + 1];
                 loadPedidosTable();
+                loadProdutorTable();
                 
                 // Se estiver na aba de acompanhamento e for o pedido selecionado, atualizar
                 if (state.currentTab === 'acompanhamento' && state.selectedOrder === pedidoId) {
@@ -1705,6 +2206,112 @@
                 }
                 
                 showNotification(`Status do pedido #${pedidoId} atualizado para: ${pedido.status.replace('_', ' ')}`, 'success');
+            }
+        }
+
+        function atualizarStatusProdutor(pedidoId) {
+            const pedido = demoData.pedidos.find(p => p.id === pedidoId);
+            if (!pedido) return;
+            
+            const cliente = demoData.clientes.find(c => c.id === pedido.clienteId);
+            const produto = demoData.produtos.find(p => p.id === pedido.produtoId);
+            
+            // Determinar opções de status baseado no status atual
+            let opcoesStatus = [];
+            switch(pedido.status) {
+                case 'pedido_recebido':
+                    opcoesStatus = ['inicio_producao'];
+                    break;
+                case 'inicio_producao':
+                    opcoesStatus = pedido.laser === 'sim' ? ['gravação_laser'] : ['aguardando_embalagem'];
+                    break;
+                case 'gravação_laser':
+                    opcoesStatus = ['aguardando_embalagem'];
+                    break;
+                case 'aguardando_embalagem':
+                    opcoesStatus = ['embalagem'];
+                    break;
+                case 'embalagem':
+                    opcoesStatus = pedido.notaFiscal === 'sim' ? ['aguardando_nota'] : ['finalizado'];
+                    break;
+                case 'aguardando_nota':
+                    opcoesStatus = ['finalizado'];
+                    break;
+                default:
+                    opcoesStatus = [];
+            }
+            
+            // Criar conteúdo do modal
+            let statusOptionsHTML = '';
+            if (opcoesStatus.length > 0) {
+                statusOptionsHTML = `
+                    <h4 style="margin-bottom: 15px; color: var(--primary);">Próximo passo:</h4>
+                    <div class="status-steps">
+                `;
+                
+                opcoesStatus.forEach(status => {
+                    let statusText = '';
+                    switch(status) {
+                        case 'inicio_producao': statusText = 'Iniciar Produção'; break;
+                        case 'gravação_laser': statusText = 'Gravação Laser Realizada'; break;
+                        case 'aguardando_embalagem': statusText = 'Enviar para Embalagem'; break;
+                        case 'embalagem': statusText = 'Embalagem Concluída'; break;
+                        case 'aguardando_nota': statusText = 'Aguardando Nota Fiscal'; break;
+                        case 'finalizado': statusText = 'Finalizar Pedido'; break;
+                    }
+                    
+                    statusOptionsHTML += `
+                        <div class="status-step" onclick="mudarStatusPedido(${pedidoId}, '${status}')">
+                            ${statusText}
+                        </div>
+                    `;
+                });
+                
+                statusOptionsHTML += '</div>';
+            } else {
+                statusOptionsHTML = '<p>Este pedido já está finalizado.</p>';
+            }
+            
+            const modalContent = `
+                <div>
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">Pedido #${pedido.id.toString().padStart(3, '0')}</h4>
+                    <p><strong>Cliente:</strong> ${cliente ? cliente.nome : 'Cliente não encontrado'}</p>
+                    <p><strong>Produto:</strong> ${produto ? produto.nome : 'Produto não encontrado'}</p>
+                    <p><strong>Status atual:</strong> ${pedido.status.replace('_', ' ')}</p>
+                    <p><strong>Prioridade:</strong> ${pedido.prioridade}</p>
+                    ${pedido.laser === 'sim' ? '<p><strong>⚠️ Precisa de gravação a laser</strong></p>' : ''}
+                    ${pedido.notaFiscal === 'sim' ? '<p><strong>📄 Precisa de nota fiscal</strong></p>' : ''}
+                    
+                    ${statusOptionsHTML}
+                    
+                    <div style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #e0e0e0;">
+                        <button class="btn btn-secondary" onclick="closeModal('modalAtualizarStatus')" style="width: 100%;">
+                            <i class="fas fa-times"></i> Fechar
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('modalAtualizarStatusContent').innerHTML = modalContent;
+            openModal('modalAtualizarStatus');
+        }
+
+        function mudarStatusPedido(pedidoId, novoStatus) {
+            const pedido = demoData.pedidos.find(p => p.id === pedidoId);
+            if (!pedido) return;
+            
+            pedido.status = novoStatus;
+            loadPedidosTable();
+            loadProdutorTable();
+            
+            // Fechar modal
+            closeModal('modalAtualizarStatus');
+            
+            showNotification(`Status do pedido #${pedidoId} atualizado com sucesso!`, 'success');
+            
+            // Se for urgente e iniciando produção, mostrar alerta especial
+            if (pedido.prioridade === 'urgente' && novoStatus === 'inicio_producao') {
+                showNotification('ATENÇÃO: Iniciando produção de pedido URGENTE! Todos os outros pedidos devem ser pausados.', 'warning');
             }
         }
 
@@ -1718,6 +2325,7 @@
             
             pedido.prioridade = prioridades[nextIndex];
             loadPedidosTable();
+            loadProdutorTable();
             
             // Se estiver na aba de acompanhamento e for o pedido selecionado, atualizar
             if (state.currentTab === 'acompanhamento' && state.selectedOrder === pedidoId) {
@@ -1733,6 +2341,7 @@
             
             pedido.status = 'finalizado';
             loadPedidosTable();
+            loadProdutorTable();
             
             // Se estiver na aba de acompanhamento e for o pedido selecionado, atualizar
             if (state.currentTab === 'acompanhamento' && state.selectedOrder === pedidoId) {
@@ -1740,6 +2349,7 @@
             }
             
             showNotification(`Pedido #${pedidoId} finalizado com sucesso!`, 'success');
+            updateDashboardCounters();
         }
 
         function editarCliente(clienteId) {
@@ -1752,7 +2362,9 @@
                 if (index !== -1) {
                     demoData.clientes.splice(index, 1);
                     loadClientesTable();
+                    loadPedidoFormSelects();
                     showNotification('Cliente excluído com sucesso!', 'success');
+                    updateDashboardCounters();
                 }
             }
         }
@@ -1767,6 +2379,7 @@
                 if (index !== -1) {
                     demoData.produtos.splice(index, 1);
                     loadProdutosTable();
+                    loadPedidoFormSelects();
                     showNotification('Produto excluído com sucesso!', 'success');
                 }
             }
@@ -1790,20 +2403,10 @@
             };
             
             demoData.chatMessages.push(newMessage);
+            loadChatMessages();
             
-            // Adicionar ao chat
-            const chatMessages = document.getElementById('chatMessages');
-            const messageDiv = document.createElement('div');
-            messageDiv.className = 'message message-sent';
-            messageDiv.innerHTML = `
-                <div>${message}</div>
-                <div class="message-time">Comercial - ${timeString}</div>
-            `;
-            chatMessages.appendChild(messageDiv);
-            
-            // Limpar input e rolar para baixo
+            // Limpar input
             input.value = '';
-            chatMessages.scrollTop = chatMessages.scrollHeight;
             
             // Simular resposta automática após 2 segundos
             setTimeout(() => {
@@ -1827,16 +2430,7 @@
                 };
                 
                 demoData.chatMessages.push(responseMessage);
-                
-                const responseDiv = document.createElement('div');
-                responseDiv.className = 'message message-received';
-                responseDiv.innerHTML = `
-                    <div>${randomResponse}</div>
-                    <div class="message-time">Produção - ${responseTimeString}</div>
-                `;
-                chatMessages.appendChild(responseDiv);
-                
-                chatMessages.scrollTop = chatMessages.scrollHeight;
+                loadChatMessages();
             }, 2000);
         }
 
@@ -1912,6 +2506,51 @@
                 }
             `;
             document.head.appendChild(style);
+        }
+
+        function gerarCodigoProduto() {
+            demoData.produtoCounter++;
+            const codigo = `PD-${demoData.produtoCounter.toString().padStart(3, '0')}`;
+            document.getElementById('produtoCodigo').value = codigo;
+        }
+
+        function updateDashboardCounters() {
+            // Atualizar contadores do dashboard
+            document.getElementById('clientesCount').textContent = demoData.clientes.length;
+            document.getElementById('pedidosCount').textContent = demoData.pedidos.length;
+            
+            // Contar pedidos em produção (não finalizados)
+            const producao = demoData.pedidos.filter(p => p.status !== 'finalizado').length;
+            document.getElementById('producaoCount').textContent = producao;
+            
+            // Contar pedidos urgentes
+            const urgentes = demoData.pedidos.filter(p => p.prioridade === 'urgente' && p.status !== 'finalizado').length;
+            document.getElementById('urgentesCount').textContent = urgentes;
+        }
+
+        // Funções de modal
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'flex';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+            
+            // Limpar formulários dos modais
+            if (modalId === 'modalClienteRapido') {
+                document.getElementById('clienteRapidoForm').reset();
+            }
+            if (modalId === 'modalProdutoRapido') {
+                document.getElementById('produtoRapidoForm').reset();
+                document.getElementById('produtoRapidoSalvar').checked = false;
+            }
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
         }
     </script>
 </body>
