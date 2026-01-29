@@ -1,0 +1,1918 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão de Pedidos - Demonstração</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Reset e configurações gerais */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+            --chat-produtor: #e1f5fe;
+            --chat-comerciante: #f3e5f5;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        /* Header e navegação */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, #1a2530 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            position: relative;
+            z-index: 100;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 1.8rem;
+            color: var(--secondary);
+        }
+        
+        .logo h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+        
+        .logo span {
+            font-size: 0.8rem;
+            background-color: var(--warning);
+            color: var(--dark);
+            padding: 2px 8px;
+            border-radius: 10px;
+            margin-left: 5px;
+            font-weight: 600;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-info span {
+            font-weight: 500;
+        }
+        
+        .logout-btn {
+            background-color: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            padding: 6px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .logout-btn:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+        
+        /* Timer de demonstração */
+        .demo-timer {
+            background: linear-gradient(90deg, #e74c3c, #c0392b);
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-weight: 600;
+            position: sticky;
+            top: 0;
+            z-index: 99;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        /* Sistema de abas */
+        .tabs {
+            display: flex;
+            background-color: white;
+            border-bottom: 1px solid #e0e0e0;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            padding: 15px 25px;
+            cursor: pointer;
+            font-weight: 500;
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        
+        .tab:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .tab.active {
+            color: var(--secondary);
+            border-bottom: 3px solid var(--secondary);
+            background-color: #f8f9fa;
+        }
+        
+        .tab i {
+            margin-right: 8px;
+        }
+        
+        /* Conteúdo das abas */
+        .tab-content {
+            display: none;
+            padding: 20px;
+            background-color: white;
+            border-radius: 0 0 8px 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            min-height: 500px;
+        }
+        
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Formulários */
+        .form-section {
+            margin-bottom: 30px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .form-header {
+            background-color: #f8f9fa;
+            padding: 15px 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .form-header h3 {
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+        
+        .form-body {
+            padding: 20px;
+        }
+        
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            margin: 0 -10px;
+        }
+        
+        .form-group {
+            flex: 1 0 300px;
+            padding: 0 10px;
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #555;
+        }
+        
+        .required::after {
+            content: " *";
+            color: var(--danger);
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(52, 152, 219, 0.2);
+        }
+        
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #219653;
+        }
+        
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #e67e22;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        /* Tabelas */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        tr:hover {
+            background-color: #f8f9fa;
+        }
+        
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        
+        .status-pendente {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+        
+        .status-producao {
+            background-color: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .status-finalizado {
+            background-color: #d4edda;
+            color: #155724;
+        }
+        
+        .status-urgente {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+        
+        /* Sistema de acompanhamento de pedidos */
+        .order-tracking {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .order-info h3 {
+            color: var(--primary);
+            margin-bottom: 5px;
+        }
+        
+        .order-priority {
+            font-weight: 600;
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        
+        .priority-urgent {
+            background-color: #f8d7da;
+            color: #721c24;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.8; }
+            100% { opacity: 1; }
+        }
+        
+        .progress-container {
+            margin: 30px 0;
+        }
+        
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .progress-steps::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background-color: #e0e0e0;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+        
+        .progress-bar {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            height: 4px;
+            background-color: var(--success);
+            transform: translateY(-50%);
+            z-index: 2;
+            transition: width 0.5s;
+        }
+        
+        .step {
+            position: relative;
+            z-index: 3;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100px;
+        }
+        
+        .step-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background-color: white;
+            border: 3px solid #e0e0e0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            transition: all 0.3s;
+        }
+        
+        .step.active .step-icon {
+            border-color: var(--success);
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .step.completed .step-icon {
+            border-color: var(--success);
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .step-label {
+            font-size: 0.85rem;
+            text-align: center;
+            color: #777;
+        }
+        
+        .step.active .step-label {
+            color: var(--primary);
+            font-weight: 600;
+        }
+        
+        /* Sistema de chat */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 15px;
+            font-weight: 600;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: #f9f9f9;
+        }
+        
+        .message {
+            max-width: 70%;
+            padding: 12px 15px;
+            border-radius: 18px;
+            position: relative;
+        }
+        
+        .message-sent {
+            align-self: flex-end;
+            background-color: var(--chat-comerciante);
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message-received {
+            align-self: flex-start;
+            background-color: var(--chat-produtor);
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message-time {
+            font-size: 0.75rem;
+            color: #777;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .chat-input {
+            display: flex;
+            padding: 15px;
+            background-color: white;
+            border-top: 1px solid #e0e0e0;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            margin-right: 10px;
+        }
+        
+        /* Modal de login */
+        .login-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        
+        .login-box {
+            background-color: white;
+            border-radius: 8px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .login-box h2 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        
+        .login-box p {
+            text-align: center;
+            color: #777;
+            margin-bottom: 30px;
+        }
+        
+        .demo-notice {
+            background-color: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 992px) {
+            .form-group {
+                flex: 1 0 100%;
+            }
+            
+            .progress-steps {
+                overflow-x: auto;
+                padding-bottom: 20px;
+            }
+            
+            .step {
+                min-width: 80px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .user-info {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .tabs {
+                flex-wrap: nowrap;
+                overflow-x: auto;
+            }
+            
+            .tab {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Modal de login -->
+    <div id="loginModal" class="login-modal">
+        <div class="login-box">
+            <h2>Sistema de Gestão de Pedidos</h2>
+            <p>Digite as credenciais para acessar a demonstração</p>
+            
+            <form id="loginForm">
+                <div class="form-group">
+                    <label for="username">Usuário</label>
+                    <input type="text" id="username" required value="admin">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" required value="admin12345">
+                </div>
+                
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 15px;">
+                    <i class="fas fa-sign-in-alt"></i> Entrar no Sistema
+                </button>
+            </form>
+            
+            <div class="demo-notice">
+                <strong>DEMONSTRAÇÃO:</strong> Este é um protótipo funcional para visualização. 
+                O sistema completo será desenvolvido com Python (FastAPI) e PostgreSQL.
+            </div>
+        </div>
+    </div>
+
+    <!-- Interface principal (inicialmente oculta) -->
+    <div id="mainApp" style="display: none;">
+        <!-- Timer de demonstração -->
+        <div class="demo-timer">
+            <i class="fas fa-clock"></i> DEMONSTRAÇÃO - Sistema sairá do ar em: 
+            <span id="countdown">168:00:00</span>
+        </div>
+        
+        <!-- Header -->
+        <header class="header">
+            <div class="container header-content">
+                <div class="logo">
+                    <i class="fas fa-paw"></i>
+                    <h1>PetDental Manager <span>MVP DEMO</span></h1>
+                </div>
+                
+                <div class="user-info">
+                    <span id="currentUser"></span>
+                    <button id="logoutBtn" class="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i> Sair
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Sistema de abas -->
+        <div class="tabs-container">
+            <div class="container">
+                <div class="tabs" id="mainTabs">
+                    <div class="tab active" data-tab="dashboard">
+                        <i class="fas fa-home"></i> Dashboard
+                    </div>
+                    <div class="tab" data-tab="clientes">
+                        <i class="fas fa-users"></i> Clientes
+                    </div>
+                    <div class="tab" data-tab="produtos">
+                        <i class="fas fa-box"></i> Produtos
+                    </div>
+                    <div class="tab" data-tab="pedidos">
+                        <i class="fas fa-clipboard-list"></i> Pedidos
+                    </div>
+                    <div class="tab" data-tab="acompanhamento">
+                        <i class="fas fa-chart-line"></i> Acompanhamento
+                    </div>
+                    <div class="tab" data-tab="chat">
+                        <i class="fas fa-comments"></i> Chat Interno
+                    </div>
+                    <div class="tab" data-tab="relatorios">
+                        <i class="fas fa-file-pdf"></i> Relatórios
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Conteúdo das abas -->
+        <main class="container">
+            <!-- Dashboard -->
+            <div id="dashboard" class="tab-content active">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">Dashboard</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <div class="order-tracking">
+                            <div class="order-header">
+                                <div class="order-info">
+                                    <h3>Resumo do Sistema</h3>
+                                    <p>Esta é uma demonstração do sistema de gestão de pedidos para produtos odontológicos para pets.</p>
+                                </div>
+                            </div>
+                            
+                            <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; margin-top: 20px;">
+                                <div style="background-color: #e8f4fd; padding: 20px; border-radius: 8px; border-left: 4px solid var(--secondary);">
+                                    <h4 style="color: var(--primary); margin-bottom: 10px;">Clientes Cadastrados</h4>
+                                    <p style="font-size: 2rem; font-weight: bold; color: var(--secondary);">5</p>
+                                </div>
+                                
+                                <div style="background-color: #e8f8ef; padding: 20px; border-radius: 8px; border-left: 4px solid var(--success);">
+                                    <h4 style="color: var(--primary); margin-bottom: 10px;">Pedidos Ativos</h4>
+                                    <p style="font-size: 2rem; font-weight: bold; color: var(--success);">12</p>
+                                </div>
+                                
+                                <div style="background-color: #fef9e7; padding: 20px; border-radius: 8px; border-left: 4px solid var(--warning);">
+                                    <h4 style="color: var(--primary); margin-bottom: 10px;">Em Produção</h4>
+                                    <p style="font-size: 2rem; font-weight: bold; color: var(--warning);">3</p>
+                                </div>
+                                
+                                <div style="background-color: #fbeeea; padding: 20px; border-radius: 8px; border-left: 4px solid var(--danger);">
+                                    <h4 style="color: var(--primary); margin-bottom: 10px;">Urgentes</h4>
+                                    <p style="font-size: 2rem; font-weight: bold; color: var(--danger);">1</p>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 30px;">
+                                <h4 style="color: var(--primary); margin-bottom: 15px;">Próximos Passos do Projeto</h4>
+                                <ol style="padding-left: 20px;">
+                                    <li style="margin-bottom: 10px;"><strong>Desenvolvimento Backend:</strong> Implementação com Python (FastAPI)</li>
+                                    <li style="margin-bottom: 10px;"><strong>Banco de Dados:</strong> Criação do esquema no PostgreSQL</li>
+                                    <li style="margin-bottom: 10px;"><strong>Autenticação:</strong> Sistema de login seguro</li>
+                                    <li style="margin-bottom: 10px;"><strong>Integração:</strong> Conectar frontend e backend</li>
+                                    <li style="margin-bottom: 10px;"><strong>Hospedagem:</strong> Deploy no Railway</li>
+                                    <li style="margin-bottom: 10px;"><strong>Testes:</strong> Validação e ajustes finais</li>
+                                </ol>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Clientes -->
+            <div id="clientes" class="tab-content">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">Cadastro de Clientes</h2>
+                
+                <div class="form-section">
+                    <div class="form-header">
+                        <h3><i class="fas fa-user-plus"></i> Novo Cliente</h3>
+                    </div>
+                    <div class="form-body">
+                        <form id="clienteForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="clienteNome" class="required">Nome/Razão Social</label>
+                                    <input type="text" id="clienteNome" required placeholder="Digite o nome completo ou razão social">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="clienteEmail" class="required">E-mail</label>
+                                    <input type="email" id="clienteEmail" required placeholder="email@exemplo.com">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="clienteCelular" class="required">Celular</label>
+                                    <input type="tel" id="clienteCelular" required placeholder="(11) 99999-9999">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="clienteCPF_CNPJ" class="required">CPF/CNPJ</label>
+                                    <input type="text" id="clienteCPF_CNPJ" required placeholder="000.000.000-00 ou 00.000.000/0000-00">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="clienteEndereco" class="required">Endereço Completo</label>
+                                    <textarea id="clienteEndereco" rows="3" required placeholder="Rua, número, bairro, cidade, estado, CEP"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="clienteObservacoes">Observações (opcional)</label>
+                                    <textarea id="clienteObservacoes" rows="2" placeholder="Informações adicionais sobre o cliente"></textarea>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Salvar Cliente
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <h3 style="margin: 25px 0 15px; color: var(--primary);">Clientes Cadastrados</h3>
+                    <table id="clientesTable">
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Contato</th>
+                                <th>CPF/CNPJ</th>
+                                <th>Cidade/UF</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dados serão inseridos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Produtos -->
+            <div id="produtos" class="tab-content">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">Cadastro de Produtos</h2>
+                
+                <div class="form-section">
+                    <div class="form-header">
+                        <h3><i class="fas fa-box-open"></i> Novo Produto</h3>
+                    </div>
+                    <div class="form-body">
+                        <form id="produtoForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="produtoNome" class="required">Nome do Produto</label>
+                                    <input type="text" id="produtoNome" required placeholder="Ex: Mordedor Dental para Cães">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="produtoCodigo" class="required">Código</label>
+                                    <input type="text" id="produtoCodigo" required placeholder="Código interno">
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="produtoDescricao">Descrição</label>
+                                    <textarea id="produtoDescricao" rows="3" placeholder="Detalhes sobre o produto"></textarea>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>Opções de Personalização</label>
+                                    <div class="checkbox-group">
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="opcaoTamanho" checked>
+                                            <label for="opcaoTamanho">Tamanho (P/M/G)</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="opcaoSabor" checked>
+                                            <label for="opcaoSabor">Sabor</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="opcaoCor">
+                                            <label for="opcaoCor">Cor</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="opcaoLaser">
+                                            <label for="opcaoLaser">Gravação a Laser</label>
+                                        </div>
+                                        <div class="checkbox-item">
+                                            <input type="checkbox" id="opcaoEmbalagem">
+                                            <label for="opcaoEmbalagem">Tipo de Embalagem</label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="produtoPreco" class="required">Preço Base (R$)</label>
+                                    <input type="number" id="produtoPreco" required min="0" step="0.01" placeholder="0,00">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="produtoPrazo">Prazo de Produção (dias)</label>
+                                    <input type="number" id="produtoPrazo" min="1" value="7">
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save"></i> Salvar Produto
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <h3 style="margin: 25px 0 15px; color: var(--primary);">Produtos Cadastrados</h3>
+                    <table id="produtosTable">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Nome</th>
+                                <th>Personalização</th>
+                                <th>Preço Base</th>
+                                <th>Prazo</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dados serão inseridos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Pedidos -->
+            <div id="pedidos" class="tab-content">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">Criação de Pedidos</h2>
+                
+                <div class="form-section">
+                    <div class="form-header">
+                        <h3><i class="fas fa-cart-plus"></i> Novo Pedido</h3>
+                    </div>
+                    <div class="form-body">
+                        <form id="pedidoForm">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pedidoCliente" class="required">Cliente</label>
+                                    <select id="pedidoCliente" required>
+                                        <option value="">Selecione um cliente</option>
+                                        <!-- Opções serão preenchidas via JavaScript -->
+                                    </select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="pedidoProduto" class="required">Produto</label>
+                                    <select id="pedidoProduto" required>
+                                        <option value="">Selecione um produto</option>
+                                        <!-- Opções serão preenchidas via JavaScript -->
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pedidoQuantidade" class="required">Quantidade</label>
+                                    <input type="number" id="pedidoQuantidade" required min="1" value="1">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="pedidoPrioridade">Prioridade</label>
+                                    <select id="pedidoPrioridade">
+                                        <option value="normal">Normal</option>
+                                        <option value="alta">Alta</option>
+                                        <option value="urgente">Urgente (para TODA produção)</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pedidoDataEntrega">Data Máxima para Entrega (opcional)</label>
+                                    <input type="date" id="pedidoDataEntrega">
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="pedidoLaser">Gravação a Laser necessária?</label>
+                                    <select id="pedidoLaser">
+                                        <option value="nao">Não</option>
+                                        <option value="sim">Sim</option>
+                                    </select>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="pedidoObservacoes">Observações do Pedido</label>
+                                    <textarea id="pedidoObservacoes" rows="3" placeholder="Detalhes específicos do pedido"></textarea>
+                                </div>
+                            </div>
+                            
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-check-circle"></i> Criar Pedido
+                            </button>
+                        </form>
+                    </div>
+                </div>
+                
+                <div class="table-container">
+                    <h3 style="margin: 25px 0 15px; color: var(--primary);">Pedidos em Andamento</h3>
+                    <table id="pedidosTable">
+                        <thead>
+                            <tr>
+                                <th>Pedido #</th>
+                                <th>Cliente</th>
+                                <th>Produto</th>
+                                <th>Status</th>
+                                <th>Prioridade</th>
+                                <th>Entrega</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Dados serão inseridos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Acompanhamento -->
+            <div id="acompanhamento" class="tab-content">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">Acompanhamento de Pedidos</h2>
+                
+                <div class="order-tracking" id="trackingDetails">
+                    <!-- Conteúdo será gerado dinamicamente via JavaScript -->
+                    <div class="order-header">
+                        <div class="order-info">
+                            <h3>Selecione um pedido para acompanhar</h3>
+                            <p>Clique em "Acompanhar" na tabela de pedidos para visualizar o progresso aqui.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px;">
+                    <h3 style="color: var(--primary); margin-bottom: 15px;">Status de Produção</h3>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Etapa</th>
+                                    <th>Pedidos</th>
+                                    <th>Tempo Médio</th>
+                                    <th>Responsável</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Pedido Recebido</strong></td>
+                                    <td>12</td>
+                                    <td>0h</td>
+                                    <td>Sistema</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Início da Produção</strong></td>
+                                    <td>8</td>
+                                    <td>2h</td>
+                                    <td>Produção</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Gravação a Laser</strong></td>
+                                    <td>3</td>
+                                    <td>4h</td>
+                                    <td>Especialista</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Embalagem</strong></td>
+                                    <td>5</td>
+                                    <td>1.5h</td>
+                                    <td>Embalagem</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Finalizado</strong></td>
+                                    <td>4</td>
+                                    <td>0h</td>
+                                    <td>Controle de Qualidade</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Chat -->
+            <div id="chat" class="tab-content">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">Chat Interno</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <div class="chat-container">
+                            <div class="chat-header">
+                                <i class="fas fa-comments"></i> Chat entre Comercial e Produção
+                            </div>
+                            
+                            <div class="chat-messages" id="chatMessages">
+                                <!-- Mensagens serão adicionadas via JavaScript -->
+                                <div class="message message-received">
+                                    <div>Olá, preciso de informações sobre o pedido #2023-001. Qual o prazo para finalização?</div>
+                                    <div class="message-time">Produção - 10:30 AM</div>
+                                </div>
+                                
+                                <div class="message message-sent">
+                                    <div>O pedido #2023-001 está em gravação a laser. Previsão de entrega para amanhã até as 16h.</div>
+                                    <div class="message-time">Comercial - 10:32 AM</div>
+                                </div>
+                                
+                                <div class="message message-received">
+                                    <div>Perfeito! O cliente solicitou urgência no pedido #2023-005. É possível antecipar?</div>
+                                    <div class="message-time">Produção - 10:35 AM</div>
+                                </div>
+                                
+                                <div class="message message-sent">
+                                    <div>Vamos priorizar o #2023-005. Pare tudo e foque nesse pedido. Me avise quando iniciar.</div>
+                                    <div class="message-time">Comercial - 10:37 AM</div>
+                                </div>
+                            </div>
+                            
+                            <div class="chat-input">
+                                <input type="text" id="chatInput" placeholder="Digite sua mensagem...">
+                                <button id="sendMessageBtn" class="btn btn-primary">
+                                    <i class="fas fa-paper-plane"></i> Enviar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 30px; padding: 15px; background-color: #f8f9fa; border-radius: 8px;">
+                    <h4 style="color: var(--primary); margin-bottom: 10px;">Como funciona o chat no sistema completo:</h4>
+                    <ul style="padding-left: 20px;">
+                        <li>Mensagens salvas no banco de dados associadas ao pedido</li>
+                        <li>Notificações em tempo real quando nova mensagem chegar</li>
+                        <li>Histórico completo de conversas por pedido</li>
+                        <li>Acesso restrito por perfil de usuário</li>
+                        <li>Possibilidade de anexar imagens de referência</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Relatórios -->
+            <div id="relatorios" class="tab-content">
+                <h2 style="margin-bottom: 20px; color: var(--primary);">Relatórios</h2>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <div class="order-tracking">
+                            <div class="order-header">
+                                <div class="order-info">
+                                    <h3>Relatórios Disponíveis</h3>
+                                    <p>No sistema completo, os relatórios ficarão salvos por 90 dias e poderão ser baixados em PDF.</p>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 20px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+                                <div style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 20px;">
+                                    <h4 style="color: var(--primary); margin-bottom: 10px;">Relatório de Pedidos</h4>
+                                    <p style="margin-bottom: 15px;">Lista completa de pedidos com filtros por data, status e cliente.</p>
+                                    <button class="btn btn-primary btn-generate-pdf" data-report="pedidos">
+                                        <i class="fas fa-file-pdf"></i> Gerar PDF (Demo)
+                                    </button>
+                                </div>
+                                
+                                <div style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 20px;">
+                                    <h4 style="color: var(--primary); margin-bottom: 10px;">Relatório de Produção</h4>
+                                    <p style="margin-bottom: 15px;">Eficiência por etapa, tempo médio e produtividade.</p>
+                                    <button class="btn btn-primary btn-generate-pdf" data-report="producao">
+                                        <i class="fas fa-file-pdf"></i> Gerar PDF (Demo)
+                                    </button>
+                                </div>
+                                
+                                <div style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 20px;">
+                                    <h4 style="color: var(--primary); margin-bottom: 10px;">Relatório Financeiro</h4>
+                                    <p style="margin-bottom: 15px;">Faturamento, pedidos pagos e a receber.</p>
+                                    <button class="btn btn-primary btn-generate-pdf" data-report="financeiro">
+                                        <i class="fas fa-file-pdf"></i> Gerar PDF (Demo)
+                                    </button>
+                                </div>
+                                
+                                <div style="border: 1px solid #e0e0e0; border-radius: 8px; padding: 20px;">
+                                    <h4 style="color: var(--primary); margin-bottom: 10px;">Relatório de Clientes</h4>
+                                    <p style="margin-bottom: 15px;">Clientes ativos, pedidos por cliente e histórico.</p>
+                                    <button class="btn btn-primary btn-generate-pdf" data-report="clientes">
+                                        <i class="fas fa-file-pdf"></i> Gerar PDF (Demo)
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div style="margin-top: 30px; padding: 20px; background-color: #f8f9fa; border-radius: 8px;">
+                                <h4 style="color: var(--primary); margin-bottom: 10px;">Exportação de Dados</h4>
+                                <p>No sistema completo, além do PDF, será possível exportar em formatos como:</p>
+                                <div style="display: flex; gap: 15px; margin-top: 15px;">
+                                    <button class="btn" style="background-color: #e0e0e0;">Excel (.xlsx)</button>
+                                    <button class="btn" style="background-color: #e0e0e0;">CSV</button>
+                                    <button class="btn" style="background-color: #e0e0e0;">JSON</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Dados iniciais para demonstração
+        const demoData = {
+            currentUser: '',
+            clientes: [
+                { id: 1, nome: "Clínica Veterinária PetCare", email: "contato@petcare.com.br", celular: "(11) 99999-8888", cpfCnpj: "12.345.678/0001-90", endereco: "Rua das Flores, 123, Centro, São Paulo - SP, 01234-567", observacoes: "Cliente desde 2022" },
+                { id: 2, nome: "Hospital Animal São Francisco", email: "pedidos@hasf.com.br", celular: "(11) 98888-7777", cpfCnpj: "98.765.432/0001-10", endereco: "Av. Paulista, 1000, Bela Vista, São Paulo - SP, 01310-100", observacoes: "Pedidos com urgência frequente" },
+                { id: 3, nome: "Pet Shop Amigo Fiel", email: "vendas@amigofiel.com", celular: "(11) 97777-6666", cpfCnpj: "11.222.333/0001-44", endereco: "Rua Augusta, 500, Consolação, São Paulo - SP, 01305-000", observacoes: "" },
+                { id: 4, nome: "Dra. Maria Silva", email: "maria.silva@email.com", celular: "(11) 96666-5555", cpfCnpj: "123.456.789-00", endereco: "Rua Vergueiro, 2000, Liberdade, São Paulo - SP, 01504-000", observacoes: "Veterinária particular" },
+                { id: 5, nome: "Canil Real", email: "canilreal@email.com", celular: "(11) 95555-4444", cpfCnpj: "22.333.444/0001-55", endereco: "Av. Faria Lima, 3000, Itaim Bibi, São Paulo - SP, 04538-132", observacoes: "Especializado em cães de raça" }
+            ],
+            produtos: [
+                { id: 1, codigo: "PD-001", nome: "Mordedor Dental para Cães", descricao: "Mordedor para higiene bucal de cães de médio e grande porte", opcoes: ["Tamanho", "Sabor", "Laser"], preco: 25.90, prazo: 7 },
+                { id: 2, codigo: "PD-002", nome: "Escova Dental para Gatos", descricao: "Escova específica para gatos com cerdas ultra macias", opcoes: ["Cor", "Sabor"], preco: 18.50, prazo: 5 },
+                { id: 3, codigo: "PD-003", nome: "Spray Anti-Tártaro", descricao: "Spray para prevenção de tártaro em cães e gatos", opcoes: ["Sabor"], preco: 32.00, prazo: 3 },
+                { id: 4, codigo: "PD-004", nome: "Brinquedo Dental para Filhotes", descricao: "Brinquedo para alívio da coceira na gengiva de filhotes", opcoes: ["Tamanho", "Cor", "Laser"], preco: 15.75, prazo: 10 },
+                { id: 5, codigo: "PD-005", nome: "Kit Limpeza Dental Completo", descricao: "Kit com escova, pasta e spray dental", opcoes: ["Tamanho", "Sabor", "Embalagem"], preco: 49.90, prazo: 7 }
+            ],
+            pedidos: [
+                { id: 1, clienteId: 1, produtoId: 1, quantidade: 10, prioridade: "urgente", dataEntrega: "2023-12-10", laser: "sim", observacoes: "Cliente solicitou entrega urgente", status: "inicio_producao", dataCriacao: "2023-12-01" },
+                { id: 2, clienteId: 2, produtoId: 2, quantidade: 5, prioridade: "alta", dataEntrega: "2023-12-15", laser: "nao", observacoes: "", status: "gravação_laser", dataCriacao: "2023-11-28" },
+                { id: 3, clienteId: 3, produtoId: 3, quantidade: 20, prioridade: "normal", dataEntrega: "2023-12-20", laser: "nao", observacoes: "Embalagem especial para presente", status: "embalagem", dataCriacao: "2023-11-25" },
+                { id: 4, clienteId: 4, produtoId: 4, quantidade: 3, prioridade: "normal", dataEntrega: "", laser: "sim", observacoes: "Gravação com nome dos pets", status: "finalizado", dataCriacao: "2023-11-20" },
+                { id: 5, clienteId: 5, produtoId: 5, quantidade: 8, prioridade: "alta", dataEntrega: "2023-12-12", laser: "nao", observacoes: "", status: "aguardando_embalagem", dataCriacao: "2023-11-30" }
+            ],
+            etapasProducao: [
+                { id: 1, nome: "Pedido Recebido", descricao: "Pedido registrado no sistema" },
+                { id: 2, nome: "Início da Produção", descricao: "Produção do item iniciada" },
+                { id: 3, nome: "Gravação Laser", descricao: "Personalização com gravação a laser" },
+                { id: 4, nome: "Aguardando Embalagem", descricao: "Produto aguardando embalagem" },
+                { id: 5, nome: "Embalagem", descricao: "Produto sendo embalado" },
+                { id: 6, nome: "Aguardando Nota Fiscal", descricao: "Aguardando emissão de nota fiscal" },
+                { id: 7, nome: "Finalizado", descricao: "Pedido pronto para entrega" }
+            ],
+            chatMessages: [
+                { id: 1, sender: "producao", message: "Olá, preciso de informações sobre o pedido #2023-001. Qual o prazo para finalização?", time: "10:30 AM" },
+                { id: 2, sender: "comercial", message: "O pedido #2023-001 está em gravação a laser. Previsão de entrega para amanhã até as 16h.", time: "10:32 AM" },
+                { id: 3, sender: "producao", message: "Perfeito! O cliente solicitou urgência no pedido #2023-005. É possível antecipar?", time: "10:35 AM" },
+                { id: 4, sender: "comercial", message: "Vamos priorizar o #2023-005. Pare tudo e foque nesse pedido. Me avise quando iniciar.", time: "10:37 AM" }
+            ]
+        };
+
+        // Estado da aplicação
+        const state = {
+            currentTab: 'dashboard',
+            selectedOrder: null,
+            nextId: {
+                cliente: 6,
+                produto: 6,
+                pedido: 6,
+                mensagem: 5
+            }
+        };
+
+        // Timer de demonstração (168 horas = 7 dias)
+        let countdownTime = 168 * 60 * 60; // Em segundos
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            // Configurar timer
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+            
+            // Configurar login
+            document.getElementById('loginForm').addEventListener('submit', handleLogin);
+            document.getElementById('logoutBtn').addEventListener('click', handleLogout);
+            
+            // Configurar abas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    switchTab(this.dataset.tab);
+                });
+            });
+            
+            // Configurar formulários
+            document.getElementById('clienteForm').addEventListener('submit', handleClienteSubmit);
+            document.getElementById('produtoForm').addEventListener('submit', handleProdutoSubmit);
+            document.getElementById('pedidoForm').addEventListener('submit', handlePedidoSubmit);
+            
+            // Configurar chat
+            document.getElementById('sendMessageBtn').addEventListener('click', sendMessage);
+            document.getElementById('chatInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') sendMessage();
+            });
+            
+            // Configurar botões de relatório
+            document.querySelectorAll('.btn-generate-pdf').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    generatePDFDemo(this.dataset.report);
+                });
+            });
+            
+            // Carregar dados iniciais
+            loadClientesTable();
+            loadProdutosTable();
+            loadPedidosTable();
+        });
+
+        // Funções do timer
+        function updateCountdown() {
+            countdownTime--;
+            
+            if (countdownTime <= 0) {
+                document.getElementById('countdown').textContent = "00:00:00";
+                return;
+            }
+            
+            const hours = Math.floor(countdownTime / 3600);
+            const minutes = Math.floor((countdownTime % 3600) / 60);
+            const seconds = countdownTime % 60;
+            
+            document.getElementById('countdown').textContent = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Funções de login/logout
+        function handleLogin(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === 'admin' && password === 'admin12345') {
+                demoData.currentUser = 'Administrador';
+                document.getElementById('loginModal').style.display = 'none';
+                document.getElementById('mainApp').style.display = 'block';
+                document.getElementById('currentUser').textContent = demoData.currentUser;
+                
+                // Mostrar notificação de sucesso
+                showNotification('Login realizado com sucesso!', 'success');
+            } else {
+                showNotification('Usuário ou senha incorretos! Use admin / admin12345', 'error');
+            }
+        }
+
+        function handleLogout() {
+            demoData.currentUser = '';
+            document.getElementById('loginModal').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+            document.getElementById('username').value = 'admin';
+            document.getElementById('password').value = 'admin12345';
+        }
+
+        // Funções de navegação por abas
+        function switchTab(tabId) {
+            // Atualizar abas ativas
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelector(`.tab[data-tab="${tabId}"]`).classList.add('active');
+            
+            // Atualizar conteúdos ativos
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(tabId).classList.add('active');
+            
+            state.currentTab = tabId;
+            
+            // Se for a aba de pedidos, carregar os selects
+            if (tabId === 'pedidos') {
+                loadPedidoFormSelects();
+            }
+        }
+
+        // Funções de formulários
+        function handleClienteSubmit(e) {
+            e.preventDefault();
+            
+            const cliente = {
+                id: state.nextId.cliente++,
+                nome: document.getElementById('clienteNome').value,
+                email: document.getElementById('clienteEmail').value,
+                celular: document.getElementById('clienteCelular').value,
+                cpfCnpj: document.getElementById('clienteCPF_CNPJ').value,
+                endereco: document.getElementById('clienteEndereco').value,
+                observacoes: document.getElementById('clienteObservacoes').value
+            };
+            
+            demoData.clientes.push(cliente);
+            loadClientesTable();
+            
+            // Limpar formulário
+            e.target.reset();
+            
+            showNotification('Cliente cadastrado com sucesso!', 'success');
+        }
+
+        function handleProdutoSubmit(e) {
+            e.preventDefault();
+            
+            // Coletar opções selecionadas
+            const opcoes = [];
+            if (document.getElementById('opcaoTamanho').checked) opcoes.push('Tamanho');
+            if (document.getElementById('opcaoSabor').checked) opcoes.push('Sabor');
+            if (document.getElementById('opcaoCor').checked) opcoes.push('Cor');
+            if (document.getElementById('opcaoLaser').checked) opcoes.push('Laser');
+            if (document.getElementById('opcaoEmbalagem').checked) opcoes.push('Embalagem');
+            
+            const produto = {
+                id: state.nextId.produto++,
+                codigo: document.getElementById('produtoCodigo').value,
+                nome: document.getElementById('produtoNome').value,
+                descricao: document.getElementById('produtoDescricao').value,
+                opcoes: opcoes,
+                preco: parseFloat(document.getElementById('produtoPreco').value),
+                prazo: parseInt(document.getElementById('produtoPrazo').value)
+            };
+            
+            demoData.produtos.push(produto);
+            loadProdutosTable();
+            
+            // Limpar formulário
+            e.target.reset();
+            document.getElementById('opcaoTamanho').checked = true;
+            document.getElementById('opcaoSabor').checked = true;
+            
+            showNotification('Produto cadastrado com sucesso!', 'success');
+        }
+
+        function handlePedidoSubmit(e) {
+            e.preventDefault();
+            
+            const pedido = {
+                id: state.nextId.pedido++,
+                clienteId: parseInt(document.getElementById('pedidoCliente').value),
+                produtoId: parseInt(document.getElementById('pedidoProduto').value),
+                quantidade: parseInt(document.getElementById('pedidoQuantidade').value),
+                prioridade: document.getElementById('pedidoPrioridade').value,
+                dataEntrega: document.getElementById('pedidoDataEntrega').value,
+                laser: document.getElementById('pedidoLaser').value,
+                observacoes: document.getElementById('pedidoObservacoes').value,
+                status: 'pedido_recebido',
+                dataCriacao: new Date().toISOString().split('T')[0]
+            };
+            
+            demoData.pedidos.push(pedido);
+            loadPedidosTable();
+            
+            // Limpar formulário
+            e.target.reset();
+            document.getElementById('pedidoPrioridade').value = 'normal';
+            document.getElementById('pedidoLaser').value = 'nao';
+            
+            showNotification('Pedido criado com sucesso!', 'success');
+            
+            // Se for urgente, mostrar alerta
+            if (pedido.prioridade === 'urgente') {
+                showNotification('ATENÇÃO: Pedido URGENTE criado! Deve parar toda a produção para focar neste pedido.', 'warning');
+            }
+        }
+
+        // Funções para carregar tabelas
+        function loadClientesTable() {
+            const tbody = document.querySelector('#clientesTable tbody');
+            tbody.innerHTML = '';
+            
+            demoData.clientes.forEach(cliente => {
+                const enderecoParts = cliente.endereco.split(',');
+                const cidadeUF = enderecoParts.length >= 4 ? `${enderecoParts[enderecoParts.length-3].trim()}/${enderecoParts[enderecoParts.length-2].trim()}` : 'N/A';
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${cliente.nome}</td>
+                    <td>${cliente.celular}<br>${cliente.email}</td>
+                    <td>${cliente.cpfCnpj}</td>
+                    <td>${cidadeUF}</td>
+                    <td>
+                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background-color: #f8f9fa;" onclick="editarCliente(${cliente.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background-color: #f8f9fa;" onclick="excluirCliente(${cliente.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function loadProdutosTable() {
+            const tbody = document.querySelector('#produtosTable tbody');
+            tbody.innerHTML = '';
+            
+            demoData.produtos.forEach(produto => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${produto.codigo}</td>
+                    <td>${produto.nome}<br><small>${produto.descricao.substring(0, 50)}...</small></td>
+                    <td>${produto.opcoes.join(', ')}</td>
+                    <td>R$ ${produto.preco.toFixed(2)}</td>
+                    <td>${produto.prazo} dias</td>
+                    <td>
+                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background-color: #f8f9fa;" onclick="editarProduto(${produto.id})">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background-color: #f8f9fa;" onclick="excluirProduto(${produto.id})">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function loadPedidosTable() {
+            const tbody = document.querySelector('#pedidosTable tbody');
+            tbody.innerHTML = '';
+            
+            demoData.pedidos.forEach(pedido => {
+                const cliente = demoData.clientes.find(c => c.id === pedido.clienteId);
+                const produto = demoData.produtos.find(p => p.id === pedido.produtoId);
+                
+                let statusBadge = '';
+                switch(pedido.status) {
+                    case 'pedido_recebido': statusBadge = '<span class="status-badge status-pendente">Pedido Recebido</span>'; break;
+                    case 'inicio_producao': statusBadge = '<span class="status-badge status-producao">Em Produção</span>'; break;
+                    case 'gravação_laser': statusBadge = '<span class="status-badge status-producao">Gravação Laser</span>'; break;
+                    case 'aguardando_embalagem': statusBadge = '<span class="status-badge status-pendente">Aguardando Embalagem</span>'; break;
+                    case 'embalagem': statusBadge = '<span class="status-badge status-producao">Embalagem</span>'; break;
+                    case 'finalizado': statusBadge = '<span class="status-badge status-finalizado">Finalizado</span>'; break;
+                }
+                
+                let priorityBadge = '';
+                switch(pedido.prioridade) {
+                    case 'normal': priorityBadge = '<span>Normal</span>'; break;
+                    case 'alta': priorityBadge = '<span style="color: #e67e22;">Alta</span>'; break;
+                    case 'urgente': priorityBadge = '<span class="status-badge status-urgente">URGENTE</span>'; break;
+                }
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>#${pedido.id.toString().padStart(3, '0')}</td>
+                    <td>${cliente ? cliente.nome : 'Cliente não encontrado'}</td>
+                    <td>${produto ? produto.nome : 'Produto não encontrado'}<br><small>Qtd: ${pedido.quantidade}</small></td>
+                    <td>${statusBadge}</td>
+                    <td>${priorityBadge}</td>
+                    <td>${pedido.dataEntrega || 'Não definida'}</td>
+                    <td>
+                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background-color: #f8f9fa;" onclick="acompanharPedido(${pedido.id})">
+                            <i class="fas fa-eye"></i> Acompanhar
+                        </button>
+                        <button class="btn" style="padding: 5px 10px; font-size: 0.8rem; background-color: #f8f9fa;" onclick="avancarStatusPedido(${pedido.id})">
+                            <i class="fas fa-forward"></i> Avançar
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        function loadPedidoFormSelects() {
+            const clienteSelect = document.getElementById('pedidoCliente');
+            const produtoSelect = document.getElementById('pedidoProduto');
+            
+            // Limpar opções (exceto a primeira)
+            while (clienteSelect.options.length > 1) clienteSelect.remove(1);
+            while (produtoSelect.options.length > 1) produtoSelect.remove(1);
+            
+            // Adicionar clientes
+            demoData.clientes.forEach(cliente => {
+                const option = document.createElement('option');
+                option.value = cliente.id;
+                option.textContent = cliente.nome;
+                clienteSelect.appendChild(option);
+            });
+            
+            // Adicionar produtos
+            demoData.produtos.forEach(produto => {
+                const option = document.createElement('option');
+                option.value = produto.id;
+                option.textContent = `${produto.codigo} - ${produto.nome}`;
+                produtoSelect.appendChild(option);
+            });
+        }
+
+        // Funções de ação
+        function acompanharPedido(pedidoId) {
+            const pedido = demoData.pedidos.find(p => p.id === pedidoId);
+            if (!pedido) return;
+            
+            const cliente = demoData.clientes.find(c => c.id === pedido.clienteId);
+            const produto = demoData.produtos.find(p => p.id === pedido.produtoId);
+            
+            state.selectedOrder = pedidoId;
+            
+            // Determinar etapa atual
+            let etapaAtual = 0;
+            switch(pedido.status) {
+                case 'pedido_recebido': etapaAtual = 0; break;
+                case 'inicio_producao': etapaAtual = 1; break;
+                case 'gravação_laser': etapaAtual = 2; break;
+                case 'aguardando_embalagem': etapaAtual = 3; break;
+                case 'embalagem': etapaAtual = 4; break;
+                case 'aguardando_nota': etapaAtual = 5; break;
+                case 'finalizado': etapaAtual = 6; break;
+            }
+            
+            // Gerar HTML para acompanhamento
+            let priorityClass = '';
+            let priorityText = '';
+            switch(pedido.prioridade) {
+                case 'normal': priorityClass = ''; priorityText = 'Normal'; break;
+                case 'alta': priorityClass = ''; priorityText = 'Alta'; break;
+                case 'urgente': priorityClass = 'priority-urgent'; priorityText = 'URGENTE'; break;
+            }
+            
+            let progressWidth = (etapaAtual / (demoData.etapasProducao.length - 1)) * 100;
+            
+            let stepsHTML = '';
+            demoData.etapasProducao.forEach((etapa, index) => {
+                let stepClass = '';
+                if (index < etapaAtual) stepClass = 'completed';
+                else if (index === etapaAtual) stepClass = 'active';
+                
+                stepsHTML += `
+                    <div class="step ${stepClass}">
+                        <div class="step-icon">
+                            <i class="fas fa-${getStepIcon(index)}"></i>
+                        </div>
+                        <div class="step-label">${etapa.nome}</div>
+                    </div>
+                `;
+            });
+            
+            const trackingHTML = `
+                <div class="order-header">
+                    <div class="order-info">
+                        <h3>Pedido #${pedido.id.toString().padStart(3, '0')} - ${produto ? produto.nome : 'Produto'}</h3>
+                        <p>Cliente: ${cliente ? cliente.nome : 'Cliente'} | Quantidade: ${pedido.quantidade} | Data do Pedido: ${pedido.dataCriacao}</p>
+                    </div>
+                    <div class="order-priority ${priorityClass}">${priorityText}</div>
+                </div>
+                
+                <div class="progress-container">
+                    <div class="progress-steps">
+                        <div class="progress-bar" style="width: ${progressWidth}%"></div>
+                        ${stepsHTML}
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 30px;">
+                    <div>
+                        <h4 style="color: var(--primary); margin-bottom: 10px;">Detalhes do Pedido</h4>
+                        <ul style="list-style: none; padding: 0;">
+                            <li style="margin-bottom: 8px;"><strong>Data Máxima de Entrega:</strong> ${pedido.dataEntrega || 'Não definida'}</li>
+                            <li style="margin-bottom: 8px;"><strong>Gravação a Laser:</strong> ${pedido.laser === 'sim' ? 'Sim' : 'Não'}</li>
+                            <li style="margin-bottom: 8px;"><strong>Observações:</strong> ${pedido.observacoes || 'Nenhuma'}</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 style="color: var(--primary); margin-bottom: 10px;">Ações</h4>
+                        <div style="display: flex; flex-direction: column; gap: 10px;">
+                            <button class="btn btn-primary" onclick="avancarStatusPedido(${pedido.id})">
+                                <i class="fas fa-forward"></i> Avançar para Próxima Etapa
+                            </button>
+                            <button class="btn btn-warning" onclick="alterarPrioridadePedido(${pedido.id})">
+                                <i class="fas fa-exclamation-triangle"></i> Alterar Prioridade
+                            </button>
+                            ${pedido.status !== 'finalizado' ? `
+                            <button class="btn btn-success" onclick="finalizarPedido(${pedido.id})">
+                                <i class="fas fa-check-circle"></i> Finalizar Pedido
+                            </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('trackingDetails').innerHTML = trackingHTML;
+            
+            // Mudar para a aba de acompanhamento
+            switchTab('acompanhamento');
+        }
+
+        function avancarStatusPedido(pedidoId) {
+            const pedido = demoData.pedidos.find(p => p.id === pedidoId);
+            if (!pedido) return;
+            
+            const statusSequence = [
+                'pedido_recebido',
+                'inicio_producao',
+                'gravação_laser',
+                'aguardando_embalagem',
+                'embalagem',
+                'aguardando_nota',
+                'finalizado'
+            ];
+            
+            const currentIndex = statusSequence.indexOf(pedido.status);
+            if (currentIndex < statusSequence.length - 1) {
+                pedido.status = statusSequence[currentIndex + 1];
+                loadPedidosTable();
+                
+                // Se estiver na aba de acompanhamento e for o pedido selecionado, atualizar
+                if (state.currentTab === 'acompanhamento' && state.selectedOrder === pedidoId) {
+                    acompanharPedido(pedidoId);
+                }
+                
+                showNotification(`Status do pedido #${pedidoId} atualizado para: ${pedido.status.replace('_', ' ')}`, 'success');
+            }
+        }
+
+        function alterarPrioridadePedido(pedidoId) {
+            const pedido = demoData.pedidos.find(p => p.id === pedidoId);
+            if (!pedido) return;
+            
+            const prioridades = ['normal', 'alta', 'urgente'];
+            const currentIndex = prioridades.indexOf(pedido.prioridade);
+            const nextIndex = (currentIndex + 1) % prioridades.length;
+            
+            pedido.prioridade = prioridades[nextIndex];
+            loadPedidosTable();
+            
+            // Se estiver na aba de acompanhamento e for o pedido selecionado, atualizar
+            if (state.currentTab === 'acompanhamento' && state.selectedOrder === pedidoId) {
+                acompanharPedido(pedidoId);
+            }
+            
+            showNotification(`Prioridade do pedido #${pedidoId} alterada para: ${pedido.prioridade.toUpperCase()}`, 'warning');
+        }
+
+        function finalizarPedido(pedidoId) {
+            const pedido = demoData.pedidos.find(p => p.id === pedidoId);
+            if (!pedido) return;
+            
+            pedido.status = 'finalizado';
+            loadPedidosTable();
+            
+            // Se estiver na aba de acompanhamento e for o pedido selecionado, atualizar
+            if (state.currentTab === 'acompanhamento' && state.selectedOrder === pedidoId) {
+                acompanharPedido(pedidoId);
+            }
+            
+            showNotification(`Pedido #${pedidoId} finalizado com sucesso!`, 'success');
+        }
+
+        function editarCliente(clienteId) {
+            showNotification(`Funcionalidade de edição será implementada no sistema completo. ID do cliente: ${clienteId}`, 'info');
+        }
+
+        function excluirCliente(clienteId) {
+            if (confirm('Tem certeza que deseja excluir este cliente?')) {
+                const index = demoData.clientes.findIndex(c => c.id === clienteId);
+                if (index !== -1) {
+                    demoData.clientes.splice(index, 1);
+                    loadClientesTable();
+                    showNotification('Cliente excluído com sucesso!', 'success');
+                }
+            }
+        }
+
+        function editarProduto(produtoId) {
+            showNotification(`Funcionalidade de edição será implementada no sistema completo. ID do produto: ${produtoId}`, 'info');
+        }
+
+        function excluirProduto(produtoId) {
+            if (confirm('Tem certeza que deseja excluir este produto?')) {
+                const index = demoData.produtos.findIndex(p => p.id === produtoId);
+                if (index !== -1) {
+                    demoData.produtos.splice(index, 1);
+                    loadProdutosTable();
+                    showNotification('Produto excluído com sucesso!', 'success');
+                }
+            }
+        }
+
+        // Funções do chat
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+            
+            if (message === '') return;
+            
+            const now = new Date();
+            const timeString = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            
+            const newMessage = {
+                id: state.nextId.mensagem++,
+                sender: 'comercial', // Na demo, sempre envia como comercial
+                message: message,
+                time: timeString
+            };
+            
+            demoData.chatMessages.push(newMessage);
+            
+            // Adicionar ao chat
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message message-sent';
+            messageDiv.innerHTML = `
+                <div>${message}</div>
+                <div class="message-time">Comercial - ${timeString}</div>
+            `;
+            chatMessages.appendChild(messageDiv);
+            
+            // Limpar input e rolar para baixo
+            input.value = '';
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // Simular resposta automática após 2 segundos
+            setTimeout(() => {
+                const responses = [
+                    "Entendido, vou verificar isso.",
+                    "Pode deixar, já estou cuidando.",
+                    "Ótimo, obrigado pela informação.",
+                    "Vou priorizar este pedido.",
+                    "Confirmado, continuo com a produção."
+                ];
+                
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                const responseTime = new Date();
+                const responseTimeString = `${responseTime.getHours().toString().padStart(2, '0')}:${(responseTime.getMinutes() + 1).toString().padStart(2, '0')}`;
+                
+                const responseMessage = {
+                    id: state.nextId.mensagem++,
+                    sender: 'producao',
+                    message: randomResponse,
+                    time: responseTimeString
+                };
+                
+                demoData.chatMessages.push(responseMessage);
+                
+                const responseDiv = document.createElement('div');
+                responseDiv.className = 'message message-received';
+                responseDiv.innerHTML = `
+                    <div>${randomResponse}</div>
+                    <div class="message-time">Produção - ${responseTimeString}</div>
+                `;
+                chatMessages.appendChild(responseDiv);
+                
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 2000);
+        }
+
+        // Funções auxiliares
+        function getStepIcon(stepIndex) {
+            const icons = [
+                'clipboard-check',
+                'play-circle',
+                'burn',
+                'box',
+                'gift',
+                'file-invoice-dollar',
+                'check-circle'
+            ];
+            return icons[stepIndex] || 'circle';
+        }
+
+        function generatePDFDemo(reportType) {
+            showNotification(`Gerando relatório ${reportType} em PDF... (No sistema completo, isso baixaria um arquivo PDF)`, 'info');
+            
+            // Simular tempo de geração
+            setTimeout(() => {
+                showNotification(`Relatório ${reportType} gerado com sucesso! No sistema completo, o download do PDF iniciaria automaticamente.`, 'success');
+            }, 1500);
+        }
+
+        function showNotification(message, type) {
+            // Criar elemento de notificação
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 5px;
+                color: white;
+                font-weight: 600;
+                z-index: 10000;
+                box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+                animation: slideIn 0.3s, fadeOut 0.3s 2.7s;
+                max-width: 400px;
+            `;
+            
+            // Definir cor baseada no tipo
+            let backgroundColor = '#3498db'; // Azul padrão
+            if (type === 'success') backgroundColor = '#27ae60';
+            else if (type === 'error') backgroundColor = '#e74c3c';
+            else if (type === 'warning') backgroundColor = '#f39c12';
+            else if (type === 'info') backgroundColor = '#3498db';
+            
+            notification.style.backgroundColor = backgroundColor;
+            notification.textContent = message;
+            
+            document.body.appendChild(notification);
+            
+            // Remover após 3 segundos
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 3000);
+            
+            // Adicionar estilos de animação
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from { transform: translateX(100%); opacity: 0; }
+                    to { transform: translateX(0); opacity: 1; }
+                }
+                @keyframes fadeOut {
+                    from { opacity: 1; }
+                    to { opacity: 0; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+    </script>
+</body>
+</html>
